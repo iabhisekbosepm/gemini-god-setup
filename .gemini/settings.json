@@ -1,0 +1,119 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/env-setup.sh",
+            "timeout": 30000,
+            "statusMessage": "Loading God Setup..."
+          }
+        ]
+      }
+    ],
+
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "if": "run_shell_command(git push *)",
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/git-push-guard.sh",
+            "timeout": 10000,
+            "statusMessage": "Push safety check..."
+          }
+        ]
+      },
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "if": "run_shell_command(git commit *)",
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/pre-commit-check.sh",
+            "timeout": 15000,
+            "statusMessage": "Pre-commit check..."
+          }
+        ]
+      },
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "if": "run_shell_command(rm -rf *)",
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/destructive-guard.sh",
+            "timeout": 5000,
+            "statusMessage": "Destructive cmd check..."
+          }
+        ]
+      },
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "if": "run_shell_command(git reset --hard *)",
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/destructive-guard.sh",
+            "timeout": 5000,
+            "statusMessage": "Destructive git check..."
+          }
+        ]
+      },
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "if": "run_shell_command(git push --force *)",
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/force-push-guard.sh",
+            "timeout": 5000,
+            "statusMessage": "Force push block..."
+          }
+        ]
+      }
+    ],
+
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/post-edit-track.sh",
+            "timeout": 5000,
+            "statusMessage": "Tracking changes..."
+          }
+        ]
+      }
+    ],
+
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/stop-checklist.sh",
+            "timeout": 10000,
+            "statusMessage": "Completion checklist..."
+          }
+        ]
+      }
+    ],
+
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.gemini/hooks/notify.sh",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  }
+}
